@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+    Inbred King
+{% endblock title %}
+
+{% block head %}
+    <link rel="stylesheet" href='{% static "inbreeding/main.css" %}'>
+    <script src ='{% static "inbreeding/main.js" %}'></script>
+    <script>
+        var pedigreeUrl = `{% static "inbreeding/pedigree.json" %}`
+    </script>
+{% endblock head %}
+
+{% block header %}
+    <h1>How Inbred Is the King?</h1>
+{% endblock header %}
+
+{% block content %}
+    <div class="graph">
+        <button class="mother individual">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
+                 alt="Image of bob">
+            <ul>
+                <li></li>
+                <li></li>
+                <li></li>
+            </ul>
+        </button>
+        <button class="father individual">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
+                 alt="Image of bob">
+            <ul>
+                <li></li>
+                <li></li>
+                <li></li>
+            </ul>
+        </button>
+        <button class="subject individual">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
+                 alt="Image of bob">
+            <ul>
+                <li></li>
+                <li></li>
+                <li></li>
+                <li>
+                    <span class="down-arrow">⏷</span>
+                </li>
+            </ul>
+        </button>
+    </div>
+{% endblock content %}

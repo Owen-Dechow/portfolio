@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "base",
     "csplang",
     "farmle",
+    "inbreeding",
 ]
 
 MIDDLEWARE = [

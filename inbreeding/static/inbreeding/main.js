@@ -15,6 +15,13 @@ let data;
 /** @type {string} */
 var pedigreeUrl;
 
+var wikiCache = {
+    /** @type {Object<string, string>} */
+    images: {},
+    /** @type {Object<string, string>} */
+    years: {}
+};
+
 async function loadData() {
     try {
         const response = await fetch(pedigreeUrl);
@@ -65,8 +72,8 @@ function constructLines(root, an1, an2) {
         if (an2.style.display == "none") svg2[0].style.display = "none";
         else svg2[0].style.removeProperty("display");
 
-        const p1 = root.getBoundingClientRect();
-        let p2 = an1.getBoundingClientRect();
+        const p1 = root.querySelectorAll("img")[0].getBoundingClientRect();
+        let p2 = an1.querySelectorAll("img")[0].getBoundingClientRect();
         let s = svg1[0].getBoundingClientRect();
 
         const x1 = p1.left + p1.width / 2 - s.left;
@@ -79,7 +86,7 @@ function constructLines(root, an1, an2) {
         svg1[1].setAttribute("x2", x2 + "px");
         svg1[1].setAttribute("y2", y2 + "px");
 
-        p2 = an2.getBoundingClientRect();
+        p2 = an2.querySelectorAll("img")[0].getBoundingClientRect();
         s = svg2[0].getBoundingClientRect();
 
         x2 = p2.left + p2.width / 2 - s.left;
@@ -108,6 +115,9 @@ function constructLines(root, an1, an2) {
  * @param {string} qid
  */
 async function fetchWikidataImage(qid) {
+    if (wikiCache.images[qid])
+        return wikiCache.images[qid];
+
     const url = `https://www.wikidata.org/w/api.php?action=wbgetclaims&property=P18&entity=${qid}&format=json&origin=*`;
     const res = await fetch(url);
     const data = await res.json();
@@ -117,14 +127,19 @@ async function fetchWikidataImage(qid) {
 
     const filename = claims[0].mainsnak.datavalue.value.replace(/ /g, "_");
 
-    // Use Wikimedia redirect endpoint
-    return `https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/${filename}`;
+    const file = `https://commons.wikimedia.org/w/index.php?title=Special:Redirect/file/${filename}`;
+
+    wikiCache.images[qid] = file;
+    return file;
 }
 
 /**
  * @param {string} qid
  */
 async function fetchWikidataYears(qid) {
+    if (wikiCache.years[qid])
+        return wikiCache.years[qid];
+
     const url = `https://www.wikidata.org/w/api.php?action=wbgetclaims&props=claims&entity=${qid}&format=json&origin=*`;
     const res = await fetch(url);
     const data = await res.json();
@@ -151,9 +166,13 @@ async function fetchWikidataYears(qid) {
     const birth = extractYear("P569");
     const death = extractYear("P570");
 
-    if (!birth && !death) return "Unknown";
-    if (birth && death) return `${birth}-${death}`;
-    return birth || death || "Unknown";
+    let time;
+    if (!birth && !death) time = "Unknown";
+    if (birth && death) time = `${birth}-${death}`;
+    time = birth || death || "Unknown";
+
+    wikiCache.years[qid] = time;
+    return time;
 }
 
 

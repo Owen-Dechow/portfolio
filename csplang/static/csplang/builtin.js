@@ -82,7 +82,7 @@ function makeBuiltinFunction(name, ctx, argTypes, callback) {
  * @param {Context} ctx
  */
 export function addDefaultBuiltins(ctx) {
-    makeBuiltinFunction("LENGTH", ctx, [[NumberValue, StringValue, NumberValue]], (args, cr) => {
+    makeBuiltinFunction("LENGTH", ctx, [[NumberValue, StringValue, ListValue]], (args, cr) => {
         let lst = args[0];
 
         if (lst instanceof ListValue)

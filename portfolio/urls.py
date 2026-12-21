@@ -20,7 +20,6 @@ from django.urls import path, include
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path("csp/", include("csplang.urls")),
     path("farmle/", include("farmle.urls")),
     path("inbreeding/", include("inbreeding.urls")),
     path("", include("base.urls")),

@@ -37,7 +37,6 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.staticfiles",
     "base",
-    "csplang",
     "farmle",
     "inbreeding",
 ]

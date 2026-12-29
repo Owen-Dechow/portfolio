@@ -1,0 +1,297 @@
+/* The machine and the town on one screen. The town starts out with no height at all. */
+.five {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    overflow: hidden;
+}
+
+.five .stage {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: 0;
+    transition: height 3.6s cubic-bezier(.6, 0, .2, 1), opacity 2s, scale 2s;
+    animation: none;
+}
+
+.five.split .stage {
+    height: 62%;
+}
+
+.five .picture {
+    position: absolute;
+    inset: 0;
+    transition: filter 3s;
+}
+
+/* A year nobody has answered. The color comes back when somebody does. */
+.five .dark .picture {
+    filter: grayscale(1) brightness(1.25);
+}
+
+.five .stage .shade {
+    background:
+        linear-gradient(transparent 84%, rgba(0, 0, 0, .85)),
+        linear-gradient(rgba(0, 0, 0, .6), transparent 24%),
+        radial-gradient(ellipse at 50% 60%, transparent 55%, rgba(0, 0, 0, .5));
+}
+
+.five .top {
+    inset: 14px 28px auto;
+    display: flex;
+    justify-content: center;
+}
+
+.five .desk {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 14px 14px;
+    scrollbar-color: #0a4a0a transparent;
+    transition: opacity 1.5s;
+}
+
+.five.split .desk {
+    border-top: 1px solid #0b3d0b;
+    box-shadow: 0 -12px 40px rgba(0, 255, 60, .07);
+}
+
+/* The street falls away, and the board comes in. */
+.five.away .stage {
+    scale: .3;
+    opacity: 0;
+}
+
+.five.away .desk {
+    opacity: 0;
+}
+
+.five .board {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #000;
+    transition: opacity 2s;
+}
+
+.five .board.gone {
+    opacity: 0;
+}
+
+.five .years {
+    --room: calc(100vh - 150px);
+    position: relative;
+    flex: none;
+    width: min(100vw, calc(var(--room) * 1.72));
+    height: var(--room);
+    cursor: crosshair;
+}
+
+.five .strip {
+    position: relative;
+    height: calc(100% / 6);
+    overflow: hidden;
+    opacity: 0;
+    translate: 0 -14px;
+    transition: opacity 1.4s, translate 1.4s;
+    box-shadow: inset 0 -1px #000, inset 0 12px 18px -8px #000;
+}
+
+.five .strip.in {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.five .strip img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.five .strip span {
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    color: #fff;
+    opacity: .75;
+    font: 14px "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-shadow: 0 0 5px #000;
+}
+
+.five .years canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.five .jack {
+    position: absolute;
+    translate: -50% -50%;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+.five .ready .jack {
+    opacity: 1;
+}
+
+.five .jack::before {
+    content: "";
+    position: absolute;
+    inset: 15px;
+    border-radius: 50%;
+    background: var(--light);
+    border: 2px solid #000;
+    box-shadow: 0 0 0 1.5px var(--light), 0 0 16px 3px var(--light);
+}
+
+.five .jack span {
+    position: absolute;
+    left: 50%;
+    bottom: 36px;
+    translate: -50% 0;
+    white-space: nowrap;
+    color: #fff;
+    font: clamp(11px, 1.6vw, 15px) "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-shadow: 0 0 4px #000, 0 0 8px #000, 0 1px 2px #000;
+    opacity: .8;
+}
+
+.five .jack:hover span,
+.five .jack:focus-visible span,
+.five .calling span {
+    opacity: 1;
+}
+
+.five .jack:focus-visible {
+    outline: none;
+}
+
+.five .jack:hover::before,
+.five .jack:focus-visible::before {
+    inset: 11px;
+}
+
+.five .jack:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+
+.five .calling::before {
+    background: #fff;
+    animation: five-call .5s ease-in-out infinite alternate;
+}
+
+@keyframes five-call {
+    to { box-shadow: 0 0 0 9px rgba(255, 255, 255, .35), 0 0 34px 14px var(--light); }
+}
+
+.five .call {
+    flex: 1;
+    width: min(900px, calc(100% - 40px));
+    padding-top: 12px;
+    text-align: center;
+    color: lime;
+    line-height: 1.45;
+}
+
+.five .call small {
+    white-space: pre;
+    opacity: .7;
+}
+
+.five .call p {
+    margin: 4px 0;
+    font-size: 1.15rem;
+    text-wrap: balance;
+}
+
+.five .call .reply {
+    font-size: 1rem;
+    opacity: .75;
+}
+
+.five .go {
+    margin-top: 4px;
+    padding: 4px 12px;
+    border: 0;
+    background: lime;
+    color: #000;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* The last walk. */
+.five.home .stage {
+    height: 100%;
+    animation: five-dawn 5s;
+}
+
+.five.home .desk {
+    display: none;
+}
+
+@keyframes five-dawn {
+    from { filter: brightness(0); }
+}
+
+.five .roll {
+    position: absolute;
+    inset: 13% 24px auto;
+    text-align: center;
+    pointer-events: none;
+}
+
+.five .roll p {
+    margin: 0;
+    white-space: pre-line;
+    font-size: 23px;
+    line-height: 1.5;
+    color: #fff;
+    text-shadow: 0 0 14px rgba(0, 0, 0, .75), 0 0 3px rgba(0, 0, 0, .6);
+    animation: five-card 4.4s both;
+}
+
+.five .roll .title {
+    font-size: 84px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: .32em;
+    margin-right: -.32em;
+}
+
+@keyframes five-card {
+    0% { opacity: 0; }
+    18%, 82% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .five .stage,
+    .five .strip,
+    .five .picture {
+        transition: none;
+    }
+
+    .five .calling::before {
+        animation: none;
+        box-shadow: 0 0 0 9px rgba(255, 255, 255, .35);
+    }
+}

@@ -22,5 +22,6 @@ from django.conf.urls.static import static
 urlpatterns = [
     path("farmle/", include("farmle.urls")),
     path("inbreeding/", include("inbreeding.urls")),
+    path("instatic/", include("instatic.urls")),
     path("", include("base.urls")),
 ] + static(settings.STATIC_URL)

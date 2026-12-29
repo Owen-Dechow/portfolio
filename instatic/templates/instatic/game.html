@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=800, initial-scale=1.0">
+    <title>Game</title>
+        <script type="module" src="{% static 'instatic/main.js' %}"></script>
+</head>
+
+<body>
+    <div class="terminal">
+    </div>
+
+    <style>
+        body {
+            background-color: black;
+            color: lime;
+            font-family: monospace;
+            font-size: 1rem;
+            margin-bottom: 0;
+            padding-bottom: 30px;
+        }
+
+        input,
+        textarea {
+            background-color: inherit;
+            color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            border: none;
+            outline: none;
+            display: inline-block;
+            position: relative;
+            width: calc(100% - 2em - 20px);
+            margin: 10px 0 10px 20px;
+        }
+
+        input::placeholder {
+            opacity: 0.5;
+        }
+
+        .input::before {
+            content: "> ";
+        }
+
+        .text {
+            white-space: pre-line;
+            margin-block: 10px;
+        }
+
+        .control {
+            outline: none;
+        }
+
+        .hint {
+            opacity: 0.6;
+            margin-bottom: 10px;
+        }
+
+        .option {
+            width: fit-content;
+            padding: 3px 1ch;
+        }
+
+        .screen {
+            margin-block: 10px;
+        }
+
+        .credits {
+            position: fixed;
+            inset: 0;
+            cursor: none;
+            background-color: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .credits canvas {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            width: 600px;
+            max-width: 90%;
+            transform: translateX(-50%);
+        }
+
+        .map {
+            display: grid;
+            grid-template-columns: repeat(9, 2.5rem);
+        }
+
+        .cell {
+            line-height: 2.5rem;
+            text-align: center;
+        }
+
+        .control .selected {
+            background-color: lime;
+            color: black;
+        }
+
+        .done .hint {
+            display: none;
+        }
+    </style>
+</body>
+
+</html>

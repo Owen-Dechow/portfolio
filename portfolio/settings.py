@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "base",
     "farmle",
     "inbreeding",
+    "instatic",
 ]
 
 MIDDLEWARE = [

@@ -1,6 +1,7 @@
 // @ts-check
 
 import { sound } from "./sound.js";
+import { isTouch } from "./touch.js";
 
 /** @typedef {import("./gameManager.js").GameManager} GameManager */
 
@@ -100,7 +101,7 @@ export async function credits(gm, words, voice) {
     const line = document.createElement("canvas");
     screen.append(page, line);
     document.body.append(screen);
-    gm.active = undefined;
+    gm.rest();
 
     // The signal: one line that moves while the machine is on.
     line.width = 600;
@@ -152,11 +153,14 @@ export async function credits(gm, words, voice) {
 
     // Waiting a moment keeps the ENTER that opened the credits from skipping a page.
     await nap(1);
-    document.addEventListener("keydown", (ev) => {
-        if (ev.key != "Enter") return;
+    const next = () => {
         if (over) gm.restart();
         skip = true;
+    };
+    document.addEventListener("keydown", (ev) => {
+        if (ev.key == "Enter") next();
     });
+    if (isTouch) screen.addEventListener("click", next);
 
     gm.remember();
     for (const text of words.trim().split(/\n{3,}/)) {
@@ -175,7 +179,7 @@ export async function credits(gm, words, voice) {
     sound.stop();
     await nap(3);
     line.remove();
-    page.textContent = "Press ENTER to begin again.";
+    page.textContent = isTouch ? "Tap to begin again." : "Press ENTER to begin again.";
     over = true;
 
     return new Promise(() => { });

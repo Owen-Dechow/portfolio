@@ -1,6 +1,7 @@
 // @ts-check
 
 import { sound } from "../sound.js";
+import { isTouch } from "../touch.js";
 import { calm, make } from "../three/play.js";
 import { Ground, Width, draw } from "../three/draw.js";
 import { fuzz } from "./street.js";
@@ -247,7 +248,7 @@ export async function board(root, gm) {
     }
     await nap(1.2);
     said.textContent = "It's the same street, six times over. Somebody is calling on every line.";
-    reply.textContent = "One light flashes: that's who is calling. Choose who they're looking for. Click, or use the arrow keys and ENTER.";
+    reply.textContent = "One light flashes: that's who is calling. Choose who they're looking for. " + (isTouch ? "Tap their light." : "Click, or use the arrow keys and ENTER.");
     frame.classList.add("ready");
     const go = make("button", "go", "Take the first call");
     go.type = "button";

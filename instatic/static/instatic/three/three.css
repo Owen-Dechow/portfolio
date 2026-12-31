@@ -38,7 +38,7 @@
 
 .three .sky {
     width: 100%;
-    height: 100%;
+    height: var(--tall, 100%);
 }
 
 .three .layer {
@@ -177,9 +177,9 @@
 .three .fog {
     position: absolute;
     left: 0;
-    bottom: 14%;
+    top: calc(var(--tall, 100%) * .24);
     width: 300%;
-    height: 62%;
+    height: calc(var(--tall, 100%) * .62);
     pointer-events: none;
     opacity: .34;
     background-size: 1600px 100%;
@@ -213,7 +213,8 @@
 /* Dark corners, and the black under the street where the words go. */
 .three .shade {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
+    height: calc(var(--tall, 100%) + 2px); /* Covers the edge of the sky. */
     pointer-events: none;
     background:
         linear-gradient(transparent 71%, #000 87%),
@@ -239,7 +240,7 @@
 .three .spot {
     position: absolute;
     translate: -50% 0;
-    padding: 8px 14px 60px;
+    padding: 8px calc(14px * var(--label, 1)) 60px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -248,7 +249,7 @@
 
 .three .spot span {
     white-space: nowrap;
-    font-size: 17px;
+    font-size: calc(17px * var(--label, 1));
     text-shadow: 0 0 8px #000, 0 0 3px #000;
     opacity: 0;
     transition: opacity .25s;
@@ -256,8 +257,8 @@
 
 .three .spot::after {
     content: "";
-    width: 5px;
-    height: 5px;
+    width: calc(5px * var(--label, 1));
+    height: calc(5px * var(--label, 1));
     border-radius: 50%;
     background: var(--light);
     opacity: .5;
@@ -474,6 +475,103 @@
 
 .three [hidden] {
     display: none !important;
+}
+
+/* Fingers need more room than a mouse. */
+.touch .three {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+}
+
+.touch .three .side button {
+    padding: 10px 0;
+}
+
+.touch .three .items button,
+.touch .three .choices button {
+    padding: 10px 4px;
+}
+
+.touch .three .dial button {
+    padding-top: 10px;
+}
+
+@media (max-width: 760px) {
+    .three .top {
+        inset: max(10px, env(safe-area-inset-top)) 16px auto;
+        row-gap: 6px;
+    }
+
+    .three .dial {
+        grid-area: 2 / 1 / auto / -1;
+        width: 100%;
+    }
+
+    .three .dial button {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .three .page {
+        width: calc(100% - 32px);
+    }
+
+    .three .page p {
+        font-size: 18px;
+    }
+
+    .three .bag,
+    .three .page {
+        bottom: max(20px, env(safe-area-inset-bottom));
+    }
+
+    .three .items {
+        gap: 0 20px;
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+    .three .end {
+        padding: 16px;
+    }
+
+    .three .end h1 {
+        font-size: clamp(30px, 10vmin, 58px);
+        margin-bottom: 16px;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* A phone on its side. */
+@media (max-height: 500px) {
+    .three .top {
+        inset: 6px max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left));
+    }
+
+    .three .bag,
+    .three .page {
+        bottom: 8px;
+    }
+
+    .three .bag p {
+        margin: 0;
+    }
+
+    .three .page p {
+        font-size: 17px;
+        line-height: 1.35;
+    }
+
+    .three .page small {
+        margin-top: 2px;
+    }
+
+    .three .choices {
+        margin-top: 4px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,7 +14,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Keeps the newest text in view whenever something is added to the screen.
     new ResizeObserver(() => scrollTo(0, document.documentElement.scrollHeight)).observe(gm.terminal);
 
-    document.addEventListener("keydown", () => sound.start(), { capture: true, once: true });
+    // The on-screen keyboard makes the page shorter.
+    addEventListener("resize", () => {
+        if (gm.active instanceof HTMLInputElement) scrollTo(0, document.documentElement.scrollHeight);
+    });
+
+    for (const type of ["keydown", "pointerup"]) {
+        document.addEventListener(type, () => sound.start(), { capture: true, once: true });
+    }
 
     // If the player lost their place, pressing any key puts them back where they were.
     document.addEventListener("keydown", () => {

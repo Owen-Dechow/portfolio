@@ -227,7 +227,7 @@ export async function walk(gm) {
         draw();
         status.textContent = next == "C" ? "A chair, facing the shelf. You leave it where it is." : "It's very quiet.";
         if (next == "G") finish(true);
-    });
+    }, ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown", "Escape"]);
 
     if (!reached) return;
     if (gm.found.has("letter n10")) {

@@ -1,6 +1,6 @@
 // @ts-check
 
-import { calm, fogImage, make, speckle } from "../three/play.js";
+import { calm, fogImage, labelSize, make, speckle } from "../three/play.js";
 import { Cat, Ground, Player, Width, draw } from "../three/draw.js";
 
 /** @typedef {import("../three/draw.js").Scene} Scene */
@@ -192,6 +192,7 @@ export function createStreet(stage, on, start) {
         view = view.map((edge, i) => edge + (Views[street.view][i] - edge) * Math.min(1, passed * 1.6));
         const size = scale();
         if (size > 0) {
+            stage.style.setProperty("--label", String(labelSize(size)));
             const wide = stage.clientWidth / size;
             const target = Math.max(0, Math.min(Width - wide, street.x - wide / 2));
             camera = camera < 0 ? target : camera + (target - camera) * 0.12;

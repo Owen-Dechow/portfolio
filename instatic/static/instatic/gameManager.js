@@ -1,6 +1,7 @@
 // @ts-check
 
 import { sound } from "./sound.js";
+import { isTouch, pad, press } from "./touch.js";
 
 /** Where each chapter keeps its progress, and its finished games. */
 const Storage = [
@@ -232,9 +233,36 @@ export class GameManager {
      * @param {HTMLElement} [target] The part that takes the keyboard, if not all of it.
      */
     show(element, target = element) {
+        const before = this.active;
         this.terminal.append(element);
         this.active = target;
-        target.focus();
+        // On a phone, focusing an input brings up the keyboard. That only happens if it was up already.
+        if (!isTouch || !(target instanceof HTMLInputElement) || document.activeElement == before) target.focus();
+        if (before instanceof HTMLInputElement) before.disabled = true;
+    }
+
+    /** Takes the keyboard away, for scenes that don't use it. */
+    rest() {
+        if (this.active instanceof HTMLInputElement) this.active.disabled = true;
+        this.active?.blur();
+        this.active = undefined;
+    }
+
+    /** The input, while the machine is waiting for the player to type. */
+    get typing() {
+        const { active } = this;
+        return active instanceof HTMLInputElement && !active.disabled && !active.readOnly ? active : undefined;
+    }
+
+    /** Sends what is in the input. */
+    submit() {
+        const input = this.typing;
+        if (!input) return;
+
+        // Disabling it would put a phone's keyboard away, so there it waits until the next input is ready.
+        if (isTouch) input.readOnly = true;
+        else input.disabled = true;
+        this.input = input.value;
     }
 
     /**
@@ -243,6 +271,9 @@ export class GameManager {
     addInput(placeholder) {
         let input = document.createElement("input");
         input.placeholder = placeholder ? placeholder : "Type a command";
+        input.setAttribute("autocapitalize", "none");
+        input.setAttribute("autocorrect", "off");
+        input.enterKeyHint = "enter";
         // Tells the browser and password managers to leave the game's inputs alone.
         input.autocomplete = "off";
         input.spellcheck = false;
@@ -253,15 +284,32 @@ export class GameManager {
 
         input.addEventListener("keydown", (ev) => {
             if (ev.key == "Enter" && !ev.repeat) {
-                input.disabled = true;
+                if (!this.typing) return;
                 sound.enter();
-                this.input = input.value;
+                this.submit();
             }
         });
 
         let div = document.createElement("div");
         div.classList.add("input");
         div.append(input);
+        if (isTouch) {
+            const enter = document.createElement("button");
+            enter.type = "button";
+            enter.textContent = "ENTER";
+            // Keeps the keyboard up.
+            enter.addEventListener("pointerdown", ev => ev.preventDefault());
+            enter.addEventListener("mousedown", ev => ev.preventDefault());
+            enter.addEventListener("click", () => press(input, "Enter"));
+            div.append(enter);
+
+            // A long prompt doesn't fit inside the input on a narrow screen.
+            if (input.placeholder.length > (innerWidth - 130) / 9.7) {
+                this.terminal.append(part("hint", input.placeholder));
+                input.setAttribute("aria-label", input.placeholder);
+                input.placeholder = "";
+            }
+        }
         this.show(div, input);
     }
 
@@ -271,6 +319,9 @@ export class GameManager {
     async addText(text) {
         let div = document.createElement("div");
         div.classList.add("text");
+        // Drawings are held together by hard spaces. They shrink to fit a narrow screen.
+        const drawing = text.split("\n").filter(line => line.includes("\u00a0"));
+        if (drawing.length > 0) fit(div, Math.max(...drawing.map(line => line.length)));
         this.terminal.append(div);
         const delay = 0;
 
@@ -322,12 +373,14 @@ export class GameManager {
      * @template T
      * @param {HTMLElement} element
      * @param {(key: string, finish: (result: T) => void) => void} onKey
+     * @param {import("./touch.js").Key[]} [keys] The keys to put on the screen of a phone.
      * @returns {Promise<T>} Whatever was passed to `finish`.
      */
-    async control(element, onKey) {
+    async control(element, onKey, keys = ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown", "Enter", "Escape"]) {
         const usedKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape", " "];
         element.classList.add("control");
         element.tabIndex = 0;
+        if (isTouch && keys.length > 0) element.append(pad(element, keys));
 
         return new Promise(resolve => {
             /** @param {T} result */
@@ -364,7 +417,7 @@ export class GameManager {
      */
     async select(heading, options, canGoBack = true) {
         const menu = part("text");
-        menu.append(part("", heading), part("hint", "Up and down to move, ENTER to choose."));
+        menu.append(part("", heading), part("hint", isTouch ? "Tap one to choose it." : "Up and down to move, ENTER to choose."));
 
         const rows = [...options.map(option => option.title), ...(canGoBack ? ["Go back"] : [])]
             .map(title => part("option", title));
@@ -381,6 +434,12 @@ export class GameManager {
             rows[selected].scrollIntoView({ block: "nearest" });
         };
 
+        rows.forEach((row, i) => row.addEventListener("click", () => {
+            if (menu.classList.contains("done")) return;
+            moveTo(i);
+            press(menu, "Enter");
+        }));
+
         return this.control(menu, (key, finish) => {
             if (key == "ArrowUp") {
                 moveTo(selected - 1);
@@ -392,7 +451,7 @@ export class GameManager {
                 moveTo(rows.length - 1);
                 finish(undefined);
             }
-        });
+        }, []);
     }
 
     /**
@@ -407,6 +466,7 @@ export class GameManager {
     async dial(heading, start, max, show, flip) {
         let value = start;
         const track = part("");
+        fit(track, max + 3);
         const screen = part("screen");
 
         const draw = () => {
@@ -437,7 +497,7 @@ export class GameManager {
             } else if (key == "Escape") {
                 finish(undefined);
             }
-        });
+        }, [...(flip ? /** @type {const} */ (["ArrowUp"]) : []), "ArrowLeft", "ArrowRight", ...(flip ? /** @type {const} */ (["ArrowDown"]) : []), "Enter", "Escape"]);
     }
 
     /**
@@ -480,6 +540,16 @@ export class GameManager {
             runAnimation();
         });
     }
+}
+
+/**
+ * Shrinks a drawing if the screen is too narrow for it.
+ * @param {HTMLElement} element
+ * @param {number} columns How many letters wide it is.
+ */
+function fit(element, columns) {
+    element.classList.add("drawing");
+    element.style.setProperty("--columns", String(columns));
 }
 
 /**

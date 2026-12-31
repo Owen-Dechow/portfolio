@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=800, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Game</title>
         <script type="module" src="{% static 'instatic/main.js' %}"></script>
 </head>
@@ -92,7 +92,7 @@
 
         .map {
             display: grid;
-            grid-template-columns: repeat(9, 2.5rem);
+            grid-template-columns: repeat(9, minmax(0, 2.5rem));
         }
 
         .cell {
@@ -105,8 +105,151 @@
             color: black;
         }
 
-        .done .hint {
+        .done .hint,
+        .done .pad {
             display: none;
+        }
+
+        .drawing {
+            /* A letter is about 0.61 times as wide as it is tall. */
+            font-size: min(1rem, calc((100vw - 20px) / var(--columns) / 0.61));
+        }
+
+        .control .option {
+            cursor: pointer;
+        }
+
+        .control.done .option {
+            cursor: auto;
+        }
+
+        /* Phones and tablets. */
+        .touch {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        .touch body {
+            padding: 0 env(safe-area-inset-right) max(30px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+            overflow-wrap: break-word;
+            touch-action: manipulation;
+        }
+
+        .touch .input {
+            display: flex;
+            align-items: center;
+            gap: 1ch;
+        }
+
+        .touch .input input {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            padding: 12px 0;
+            border-radius: 0;
+        }
+
+        .touch .input button,
+        .pad button {
+            background-color: black;
+            color: lime;
+            border: 1px solid lime;
+            border-radius: 0;
+            font: inherit;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .touch .input button {
+            padding: 9px 1ch;
+        }
+
+        .touch .input:has(input:disabled) button,
+        .touch .input:has(input:read-only) button {
+            display: none;
+        }
+
+        .touch .input button:active,
+        .pad button:active {
+            background-color: lime;
+            color: black;
+        }
+
+        .touch .control:not(.done) .option {
+            padding-block: 11px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .pad {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            max-width: 420px;
+            margin-top: 14px;
+            font-size: 1rem;
+        }
+
+        .pad button {
+            min-height: 46px;
+            touch-action: none;
+        }
+
+        .arrows {
+            display: grid;
+            grid-template: "up up" "left right" "down down" / 62px 62px;
+            gap: 6px;
+        }
+
+        .arrows.flat {
+            grid-template: "left right" / 76px 76px;
+        }
+
+        .arrows [data-key="ArrowUp"] {
+            grid-area: up;
+        }
+
+        .arrows [data-key="ArrowDown"] {
+            grid-area: down;
+        }
+
+        .arrows [data-key="ArrowLeft"] {
+            grid-area: left;
+        }
+
+        .arrows [data-key="ArrowRight"] {
+            grid-area: right;
+        }
+
+        .actions {
+            display: grid;
+            gap: 6px;
+            width: 110px;
+        }
+
+        /* On its side, a phone has no room under the map, so the keys go beside it. */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .pad {
+                position: fixed;
+                right: max(12px, env(safe-area-inset-right));
+                bottom: 12px;
+            }
+
+            .map {
+                grid-template-columns: repeat(9, 1.9rem);
+            }
+
+            .cell {
+                line-height: 1.9rem;
+            }
+
+            .credits {
+                font-size: .8rem;
+                line-height: 1.4;
+            }
         }
     </style>
 </body>

@@ -58,6 +58,9 @@ export async function mines(gm) {
         cells[current].classList.add("selected");
     };
     moveTo(current);
+    cells.forEach((cell, i) => cell.addEventListener("click", () => {
+        if (!field.classList.contains("done")) moveTo(i);
+    }));
 
     /** Mines are placed after the first dig, so it is always safe. */
     const bury = () => {
@@ -113,7 +116,7 @@ export async function mines(gm) {
             dig(current);
             if (dug.size == cells.length - Mines) finish("won");
         }
-    });
+    }, ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown", "Enter", " ", "Escape"]);
 
     if (result == "won") await gm.addText("The field is clear. Nothing was buried here.");
     if (result == "lost") await gm.addText("That was a mine. Nobody was hurt. It's only a game.");

@@ -135,6 +135,9 @@ export async function trace(gm) {
         cells[current].classList.add("selected");
     };
     moveTo(current);
+    cells.forEach((cell, i) => cell.addEventListener("click", () => {
+        if (!tracer.classList.contains("done")) moveTo(i);
+    }));
 
     const found = await gm.control(tracer, (key, /** @type {(found: boolean) => void} */ finish) => {
         const x = current % size;

@@ -2,6 +2,7 @@
 
 import { findCommand } from "../command.js";
 import { sound } from "../sound.js";
+import { isTouch } from "../touch.js";
 import { Places } from "../three/draw.js";
 import { loadStyle, make } from "../three/play.js";
 import { board } from "./board.js";
@@ -29,7 +30,22 @@ export async function play(gm) {
     desk.append(gm.terminal);
     root.append(stage, desk);
     document.body.append(root);
-    new ResizeObserver(() => desk.scrollTop = desk.scrollHeight).observe(gm.terminal);
+    const toEnd = () => desk.scrollTop = desk.scrollHeight;
+    new ResizeObserver(toEnd).observe(gm.terminal);
+    new ResizeObserver(toEnd).observe(desk);
+
+    // An iPhone's keyboard covers the page without making it any shorter.
+    const view = window.visualViewport;
+    if (isTouch && view) {
+        const fill = () => {
+            if (view.scale > 1.01) return; // The player has zoomed in.
+            root.style.height = `${view.height}px`;
+            root.style.top = `${view.offsetTop}px`;
+        };
+        view.addEventListener("resize", fill);
+        view.addEventListener("scroll", fill);
+        fill();
+    }
 
     let year = gm.place?.year ?? 2032;
     /** Which years have gone out so far. */
@@ -60,7 +76,7 @@ export async function play(gm) {
         meet: () => submit(""),
         near: (spot) => {
             const input = typing();
-            if (input) input.placeholder = spot ? `Say something, or press ENTER to look at ${lower(spot.name)}` : "Type a command, or walk with the arrow keys";
+            if (input) input.placeholder = prompt(spot);
         },
     }, gm.place?.x ?? Places.diner + 210);
     stage.append(top);
@@ -68,16 +84,20 @@ export async function play(gm) {
     /** "The operator" in the middle of a sentence. @param {string} name */
     const lower = (name) => name.replace(/^(The|A)\b/, word => word.toLowerCase()).replace(" is ringing", "");
 
-    /** The input, while the machine is waiting for the player. */
-    const typing = () => gm.active instanceof HTMLInputElement && !gm.active.disabled ? gm.active : undefined;
+    /** What the input says while it's empty. A phone only has room for a few words. @param {Spot | undefined} spot */
+    const prompt = (spot) => {
+        if (isTouch) return spot ? "Speak, or tap ENTER" : "Type, or tap to walk";
+        return spot ? `Say something, or press ENTER to look at ${lower(spot.name)}` : "Type a command, or walk with the arrow keys";
+    };
+
+    const typing = () => gm.typing;
 
     /** Types something for the player. @param {string} text */
     function submit(text) {
         const input = typing();
         if (!input) return;
         input.value = text;
-        input.disabled = true;
-        gm.input = text;
+        gm.submit();
     }
 
     const save = () => {
@@ -151,7 +171,7 @@ export async function play(gm) {
             await nap(1.4);
         }
         await say("", 2);
-        await say(`I've put myself in your radio, so I can come with you. Walk with the arrow keys, or click. Keep typing to me.
+        await say(`I've put myself in your radio, so I can come with you. ${isTouch ? "Tap the street to walk." : "Walk with the arrow keys, or click."} Keep typing to me.
 
             Each of them needs one thing said to them. You know what it is, because it has already happened.
             I kept the letters that say so. Type log to read them. Type a year to go there, or turn the dial.
@@ -285,7 +305,7 @@ export async function play(gm) {
     async function streets() {
         root.classList.add("split");
         while (true) {
-            const said = await gm.getInput(street.close ? `Say something, or press ENTER to look at ${lower(street.close.name)}` : "Type a command, or walk with the arrow keys");
+            const said = await gm.getInput(prompt(street.close));
             const spot = street.close;
             keys.clear();
             street.move = 0;
@@ -315,7 +335,7 @@ export async function play(gm) {
         gm.found.add("board");
         save();
         street.frozen = true;
-        gm.active = undefined;
+        gm.rest();
         root.classList.add("away");
         sound.choir(5);
         await nap(2);
@@ -395,7 +415,7 @@ export async function play(gm) {
         street.view = "whole";
         street.speed = 92;
         street.frozen = true;
-        gm.active = undefined;
+        gm.rest();
         paint();
         root.classList.add("home");
         sound.outside();

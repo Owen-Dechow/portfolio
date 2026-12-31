@@ -1,6 +1,7 @@
 // @ts-check
 
 import { sound } from "../sound.js";
+import { isTouch } from "../touch.js";
 import { Cat, Ground, Height, Places, Player, Width, draw } from "./draw.js";
 import { Hints, Items, Relays, Return, Years, bag, ready, things } from "./story.js";
 
@@ -9,6 +10,10 @@ import { Hints, Items, Relays, Return, Years, bag, ready, things } from "./story
 
 const Speed = 230; // Units a second. The picture is 900 units high.
 const Reach = 95;
+const Narrowest = 620; // How much of the street should fit across the screen.
+
+/** Names are part of the picture. This keeps them readable when it is small. @param {number} scale */
+export const labelSize = (scale) => Math.max(1, 0.75 / scale);
 
 /** @param {number} seconds */
 const nap = (seconds) => new Promise(resolve => setTimeout(resolve, seconds * 1000));
@@ -75,7 +80,7 @@ function button(text, press) {
 export async function play(gm) {
     await loadStyle(new URL("three.css", import.meta.url).href);
 
-    gm.active = undefined;
+    gm.rest();
     gm.terminal.hidden = true;
     sound.outside();
 
@@ -204,13 +209,16 @@ export async function play(gm) {
 
     let scale = 1;
     function resize() {
-        scale = innerHeight / Height;
+        // On a tall, narrow screen the picture stops short of the bottom, so that enough of the street fits across.
+        scale = Math.min(root.clientHeight / Height, Math.max(root.clientWidth / Narrowest, root.clientHeight * 0.6 / Height));
+        root.style.setProperty("--tall", `${scale * Height}px`);
+        root.style.setProperty("--label", String(labelSize(scale)));
         place();
     }
 
     /** Puts everything where it should be for this moment. */
     function place() {
-        const wide = innerWidth / scale;
+        const wide = root.clientWidth / scale;
         const target = Math.max(0, Math.min(Width - wide, x - wide / 2));
         camera = camera < 0 || busy == false && Math.abs(target - camera) > 1500 ? target : camera + (target - camera) * 0.12;
         for (const [layer, depth] of /** @type {[HTMLElement, number][]} */ ([[far, 0.3], [near, 0.55], [world, 1]])) {
@@ -320,7 +328,7 @@ export async function play(gm) {
      * @param {string} text
      */
     async function showPage(text) {
-        page.replaceChildren(make("p", "", text), make("small", "", "Click, or press ENTER"));
+        page.replaceChildren(make("p", "", text), make("small", "", isTouch ? "Tap to go on" : "Click, or press ENTER"));
         page.hidden = false;
         await new Promise(resolve => turnPage = () => resolve(undefined));
         turnPage = undefined;
@@ -530,7 +538,9 @@ export async function play(gm) {
     if (!gm.found.has("arrived")) {
         await during(async () => {
             await story.say("The stairs go on for much longer than they should.", "At the top there is a door, and past the door there is a street. It's night here too.");
-            await showPage("Walk with the arrow keys, or click where you want to go. Click a point of light to go up to it, or press ENTER beside it.");
+            await showPage(isTouch
+                ? "Tap where you want to go. Tap a point of light to go up to it."
+                : "Walk with the arrow keys, or click where you want to go. Click a point of light to go up to it, or press ENTER beside it.");
             gm.found.add("arrived");
         });
     }

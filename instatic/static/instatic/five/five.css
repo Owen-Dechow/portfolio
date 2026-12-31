@@ -84,7 +84,7 @@
 }
 
 .five .years {
-    --room: calc(100vh - 150px);
+    --room: calc(100dvh - 150px);
     position: relative;
     flex: none;
     width: min(100vw, calc(var(--room) * 1.72));
@@ -281,6 +281,85 @@
     0% { opacity: 0; }
     18%, 82% { opacity: 1; }
     100% { opacity: 0; }
+}
+
+.touch .five.split:not(.home) .stage {
+    height: 50%;
+}
+
+.touch .five .go {
+    padding: 12px 18px;
+}
+
+@media (max-width: 760px) {
+    .five .top {
+        inset: 6px 16px auto;
+    }
+
+    /* The words need more lines here, so the years give up some height. */
+    .five .years {
+        --room: calc(100dvh - 270px);
+        width: 100%;
+    }
+
+    .five .jack span {
+        width: max-content;
+        max-width: 56px;
+        white-space: normal;
+        line-height: 1.1;
+    }
+
+    .five .call {
+        width: calc(100% - 32px);
+    }
+
+    .five .call p {
+        font-size: 1rem;
+    }
+
+    .five .roll p {
+        font-size: 20px;
+    }
+
+    .five .roll .title {
+        font-size: 13vw;
+    }
+}
+
+/* A phone on its side: the words go beside the years. */
+@media (max-height: 500px) and (orientation: landscape) {
+    .five .board {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .five .years {
+        --room: 100dvh;
+        width: 64%;
+    }
+
+    .five .call {
+        width: auto;
+        min-width: 0;
+        padding: 12px max(14px, env(safe-area-inset-right)) 12px 14px;
+        overflow-y: auto;
+    }
+
+    .five .call small {
+        white-space: pre-line;
+    }
+
+    .five .call p {
+        font-size: .95rem;
+    }
+
+    .five .strip span {
+        top: 4px;
+    }
+
+    .five .roll .title {
+        font-size: 60px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

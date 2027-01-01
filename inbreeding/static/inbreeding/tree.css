@@ -1,0 +1,94 @@
+.graph {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    align-items: center;
+    column-gap: 20%;
+    min-height: 58svh;
+    max-width: 900px;
+}
+
+/* The lines are drawn from the top of the page, which can be taller than the screen. */
+#auto-connector-svg {
+    overflow: visible;
+
+    line {
+        stroke: var(--ink);
+    }
+}
+
+.individual {
+    all: unset;
+    cursor: pointer;
+    width: fit-content;
+    max-width: 260px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+
+    img {
+        border-radius: 50%;
+        width: 128px;
+        aspect-ratio: 1/1;
+        border: 4px solid var(--ink);
+        background-color: var(--line);
+        align-self: center;
+        object-fit: cover;
+        object-position: top;
+    }
+
+    ul {
+        padding: 0;
+        margin: 6px 0;
+        list-style: none;
+        text-align: center;
+        font-size: .95rem;
+        line-height: 1.4;
+        color: var(--grey);
+    }
+
+    li:first-child {
+        color: var(--ink);
+        font-weight: 800;
+    }
+
+    li:nth-child(3) {
+        font-weight: 600;
+        color: var(--barn);
+    }
+
+    /* :not(:disabled) is needed to beat the shared button hover in site.css. */
+    &:hover:not(:disabled) {
+        background: none;
+        filter: brightness(.75);
+    }
+
+    &:focus-visible img {
+        border-color: var(--tag);
+    }
+}
+
+/* Names go above the parents, so the lines never cross them. */
+.mother,
+.father {
+    flex-direction: column-reverse;
+    align-self: end;
+}
+
+.mother {
+    grid-column: 1;
+}
+
+.father {
+    grid-column: 2;
+}
+
+.subject {
+    grid-column: 1 / -1;
+
+    .down-arrow {
+        font-size: 2rem;
+        line-height: 1;
+    }
+}

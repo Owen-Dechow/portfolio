@@ -1,0 +1,131 @@
+.category {
+    gap: .4rem;
+
+    &::before {
+        margin-right: .5rem;
+    }
+}
+
+.guesses {
+    display: grid;
+    gap: .75rem;
+    max-width: 760px;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.guesses>li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .6rem;
+
+    input {
+        min-width: 0;
+        padding: .7rem 1rem;
+        border: 2px solid var(--ink);
+        border-radius: 8px;
+        background-color: var(--white);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+
+        &:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px var(--tag);
+        }
+
+        &:disabled {
+            border-color: var(--line);
+            background-color: transparent;
+            opacity: 1;
+        }
+
+        &.incorrect {
+            border-color: var(--barn);
+            background-color: #f8e3de;
+            color: #7c1f10;
+        }
+
+        &.correct {
+            border-color: #2c6b35;
+            background-color: #dcefd9;
+            color: #1c4a23;
+        }
+    }
+
+    .suggestions {
+        position: absolute;
+        z-index: 1;
+        top: calc(100% + 6px);
+        max-width: 100%;
+        margin: 0;
+        padding: .35rem 0;
+        border: 2px solid var(--ink);
+        border-radius: 8px;
+        background-color: var(--white);
+        box-shadow: 0 12px 28px #14151a33;
+        list-style: none;
+        overflow: hidden;
+        display: none;
+
+        &.show {
+            display: block;
+        }
+    }
+
+    .suggestions button {
+        width: 100%;
+        padding: .35rem 1rem;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        color: inherit;
+        font-weight: 500;
+        text-align: left;
+    }
+
+    /* The clue shown after a wrong guess. */
+    div {
+        grid-column: 1 / -1;
+        margin-bottom: .5rem;
+        padding-left: 1rem;
+        font-weight: 600;
+    }
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: var(--ink);
+    color: var(--white);
+    text-align: center;
+
+    &>* {
+        margin: 0;
+    }
+
+    h1 {
+        color: var(--tag);
+        font-size: clamp(3rem, 10vw, 6rem);
+    }
+
+    button {
+        margin-top: 1rem;
+        border-color: var(--tag);
+        background-color: var(--tag);
+        color: var(--ink);
+
+        &:hover:not(:disabled) {
+            background-color: var(--white);
+        }
+    }
+}

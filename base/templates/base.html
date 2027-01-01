@@ -13,12 +13,15 @@
             {% endblock fulltitle %}
 
         </title>
-        <link rel="stylesheet" href="{% static "base/main.css" %}">
+        <link rel="icon" type="image/svg+xml" href="{% static "base/favicon.svg" %}?v=1">
+        <link rel="stylesheet" href="{% static "base/site.css" %}?v=1">
 
         <style>
             @font-face {
                 font-family: 'Montserrat';
                 src: url('{% static "base/montserrat.ttf" %}') format('truetype');
+                font-weight: 100 900;
+                font-display: swap;
             }
         </style>
 
@@ -28,9 +31,14 @@
     </head>
     <body>
         <nav>
-            {% block navigation %}
-            <a href="/">&lt;/Owen Dechow&gt;</a>
-            {% endblock navigation %}
+            <div class="wrap">
+                <a class="brand" href="/">&lt;/Owen Dechow&gt;</a>
+                <div class="links">
+                    <a href="/#about">About</a>
+                    <a href="/#tools">Tools</a>
+                    <a href="/#projects">Projects</a>
+                </div>
+            </div>
         </nav>
 
         <header>
@@ -43,23 +51,21 @@
             {% endblock content %}
         </main>
 
-        <footer>
-            {% block footer %}
-                <a class="social" href="mailto:owen.dechow@gmail.com">
-                    <img src="https://img.icons8.com/?size=100&id=85500&format=png&color=FFFFFF">
-                    owen.dechow@gmail.com
-                </a>
-                <a class="social"href="https://github.com/Owen-Dechow">
-                    <img src="https://img.icons8.com/?size=100&id=62856&format=png&color=FFFFFF">
-                </a>
-                <a class="social"
-                   href="https://www.linkedin.com/in/owen-dechow-4405a1341/">
-                    <img src="https://img.icons8.com/?size=100&id=8808&format=png&color=FFFFFF">
-                </a>
-                <a class="social"href="https://medium.com/@owen.dechow">
-                    <img src="https://img.icons8.com/?size=100&id=110611&format=png&color=FFFFFF">
-                </a>
-            {% endblock footer %}
+        <footer class="patch">
+            <div class="wrap">
+                {% block footer %}
+                    <a class="email" href="mailto:owen.dechow@gmail.com">owen.dechow@gmail.com</a>
+                    <a class="social" href="https://github.com/Owen-Dechow">
+                        <img src="https://img.icons8.com/?size=100&id=62856&format=png&color=FFFFFF" alt="GitHub">
+                    </a>
+                    <a class="social" href="https://www.linkedin.com/in/owen-dechow-4405a1341/">
+                        <img src="https://img.icons8.com/?size=100&id=8808&format=png&color=FFFFFF" alt="LinkedIn">
+                    </a>
+                    <a class="social" href="https://medium.com/@owen.dechow">
+                        <img src="https://img.icons8.com/?size=100&id=110611&format=png&color=FFFFFF" alt="Medium">
+                    </a>
+                {% endblock footer %}
+            </div>
         </footer>
 
     </body>

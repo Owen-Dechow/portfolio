@@ -7,17 +7,20 @@
 {% endblock title %}
 
 {% block head %}
-    <link rel="stylesheet" href="{% static "farmle/main.css" %}">
+    <link rel="stylesheet" href="{% static "farmle/farmle.css" %}?v=1">
     <script type="module" src="{% static "farmle/main.js" %}"></script>
 {% endblock head %}
 
 {% block header %}
-    <h1>Farmle</h1>
-    <p>Guess the farm related term in as few guesses as possible</p>
+    <div class="wrap page-head">
+        <h1>Farmle</h1>
+        <p>Guess the farm related term in as few guesses as possible</p>
+    </div>
 {% endblock header %}
 
 {% block content %}
-    <div class="category">Category: <span id="category"></span></div>
+    <div class="wrap">
+    <div class="category tag">Category: <span id="category"></span></div>
     <ol class="guesses">
         <li>
             <input type="text">
@@ -50,4 +53,5 @@
             <ol class="suggestions"></ol>
         </li>
     </ol>
+    </div>
 {% endblock content %}
